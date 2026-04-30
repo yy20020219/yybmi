@@ -316,7 +316,31 @@ def main():
         with col1:
             export_button = st.button("导出数据", use_container_width=True)
         with col2:
-            uploaded_file = st.file_uploader("导入数据", type="csv")
+            uploaded_file = st.file_uploader("导入数据", type="csv", label_visibility="collapsed")
+        
+        # 添加自定义CSS使文件上传器样式与按钮一致
+        st.markdown("""
+        <style>
+        /* 调整文件上传器的样式 */
+        div[data-testid="stFileUploader"] > div:first-child {
+            background-color: #1E90FF;
+            color: white;
+            border-radius: 5px;
+            padding: 0.5rem 1rem;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+        }
+        div[data-testid="stFileUploader"] > div:first-child:hover {
+            background-color: #0077CC;
+        }
+        /* 隐藏默认的上传按钮文本，使用占位符 */
+        div[data-testid="stFileUploader"] > div:first-child > div:first-child {
+            color: white !important;
+        }
+        </style>
+        """, unsafe_allow_html=True)
         
         if export_button:
             csv = export_to_csv()
