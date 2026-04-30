@@ -312,55 +312,84 @@ def main():
         st.markdown("---")
         st.header("📊 数据管理")
         
-        col1, col2 = st.columns(2)
-        with col1:
-            export_button = st.button("导出数据", use_container_width=True)
-        with col2:
-            uploaded_file = st.file_uploader("导入数据", type="csv", label_visibility="collapsed")
-        
-        # 添加自定义CSS使文件上传器样式与按钮一致
+        # 自定义CSS样式，使按钮和文件上传器样式一致
         st.markdown("""
         <style>
-        /* 调整文件上传器的样式 */
-        div[data-testid="stFileUploader"] > div:first-child {
-            background-color: #1E90FF;
-            color: white;
-            border-radius: 5px;
-            padding: 0.5rem 1rem;
-            border: none;
-            cursor: pointer;
-            text-align: center;
-            font-weight: 500;
-        }
-        div[data-testid="stFileUploader"] > div:first-child:hover {
-            background-color: #0077CC;
-        }
-        /* 隐藏默认的上传按钮文本，使用占位符 */
-        div[data-testid="stFileUploader"] > div:first-child > div:first-child {
+        /* 统一按钮样式 */
+        .stButton > button {
+            background-color: #1E90FF !important;
             color: white !important;
+            border-radius: 5px !important;
+            padding: 0.5rem 1rem !important;
+            border: none !important;
+            font-weight: 500 !important;
+            width: 100% !important;
+        }
+        .stButton > button:hover {
+            background-color: #0077CC !important;
+        }
+        
+        /* 文件上传器容器样式 */
+        .stFileUploader {
+            width: 100% !important;
+        }
+        
+        /* 文件上传器按钮样式 */
+        .stFileUploader > section > button {
+            background-color: #1E90FF !important;
+            color: white !important;
+            border-radius: 5px !important;
+            padding: 0.5rem 1rem !important;
+            border: none !important;
+            font-weight: 500 !important;
+            width: 100% !important;
+        }
+        .stFileUploader > section > button:hover {
+            background-color: #0077CC !important;
+        }
+        
+        /* 文件上传器文本样式 */
+        .stFileUploader > section > div {
+            color: #333 !important;
         }
         </style>
         """, unsafe_allow_html=True)
         
-        if export_button:
-            csv = export_to_csv()
-            if csv:
-                st.download_button(
-                    label="下载CSV文件",
-                    data=csv,
-                    file_name=f"yybmi_records_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
-            else:
-                st.warning("没有数据可导出")
+        # 创建两列布局，使导出和导入按钮并排显示
+        col1, col2 = st.columns(2)
         
-        if uploaded_file is not None:
-            success, message = import_from_csv(uploaded_file)
-            if success:
-                st.success(message)
-            else:
-                st.error(message)
+        with col1:
+            # 导出数据按钮
+            export_button = st.button("导出数据", use_container_width=True, key="export_button")
+            
+            if export_button:
+                csv = export_to_csv()
+                if csv:
+                    st.download_button(
+                        label="下载CSV文件",
+                        data=csv,
+                        file_name=f"yybmi_records_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+                        mime="text/csv",
+                        use_container_width=True
+                    )
+                else:
+                    st.warning("没有数据可导出")
+        
+        with col2:
+            # 导入数据部分
+            uploaded_file = st.file_uploader(
+                "导入数据", 
+                type="csv",
+                label_visibility="visible",
+                help="支持导出的CSV格式文件"
+            )
+            
+            if uploaded_file is not None:
+                success, message = import_from_csv(uploaded_file)
+                if success:
+                    st.success(message)
+                else:
+                    st.error(message)
     
     if calculate_button:
         if height < 0.5 or height > 2.5:
